@@ -42,11 +42,20 @@
 
   <section id="method">
     <h2>How It Works</h2>
-    <img src="static/images/method.png" alt="Overview of Unsplat: refinement loop, unsplatting, and update module" loading="lazy">
-    <div class="steps">
-      <div class="step"><h3><span class="n">1</span>Unsplatting</h3><p>For each Gaussian and context view, the rendering residual is weighted by the Gaussian&rsquo;s contribution and projected onto seven basis functions over its footprint. The resulting RGB and contrast-aware cues keep where on the footprint the error lies.</p></div>
-      <div class="step"><h3><span class="n">2</span>View selection</h3><p>Each Gaussian keeps up to V<sub>sel</sub> views with the largest errors and fuses their cues with cross-view attention.</p></div>
-      <div class="step"><h3><span class="n">3</span>Update module</h3><p>A small recurrent network updates each Gaussian&rsquo;s parameters and hidden state independently, with no rendering-loss backpropagation and no communication between Gaussians.</p></div>
+    <div class="narrow">
+      <h3 class="sub">What every splat needs to know</h3>
+      <p>When a Gaussian is wrong, the rendering error over its footprint has a telltale shape. A wrong color or opacity makes the whole footprint too bright or too dark, a shift leaves one side too bright and the other too dark, and a wrong scale or rotation leaves rings and lobes. A rendering gradient sums this pattern into one number per parameter. Unsplat keeps the pattern, separately for every view, and learns to read it.</p>
+    </div>
+    <figure class="figure">
+      <img src="static/images/error_patterns.jpg" alt="Renders of three Gaussians and the weighted rendering error when one parameter of the blue Gaussian is wrong" loading="lazy">
+      <figcaption class="caption">In each column, one parameter of the blue Gaussian is wrong. Bottom row: the rendering error weighted by the blue Gaussian&rsquo;s contribution (red: too bright; blue: too dark).</figcaption>
+    </figure>
+    <div class="narrow"><h3 class="sub sub-gap">The refinement loop</h3></div>
+    <img src="static/images/method.png" alt="Overview of Unsplat: (a) learned refinement loop, (b) unsplatting and feedback, (c) update module" loading="lazy">
+    <div class="panels">
+      <div class="panel pa"><h3><span class="tag">a</span>Learned refinement loop</h3><p>Unsplat starts from a feed-forward 3DGS prediction. Each iteration renders the context views, computes feedback for every Gaussian (b), and updates the Gaussian and its hidden state (c). The same small network runs for every Gaussian and every iteration.</p></div>
+      <div class="panel pb"><h3><span class="tag">b</span>Unsplat and compute feedback</h3><p>For each Gaussian and view, the rendering error is weighted by the Gaussian&rsquo;s contribution to each pixel and projected onto seven basis functions over its footprint. This gives 28 numbers per view: RGB cues that describe the error&rsquo;s pattern, and contrast cues that compare the Gaussian with the scene behind it. The views with the largest errors are pooled by cross-view attention into one feedback vector.</p></div>
+      <div class="panel pc"><h3><span class="tag">c</span>Update module</h3><p>Two small MLPs: one updates the Gaussian&rsquo;s hidden state, the other predicts the change to its parameters. Each Gaussian is updated on its own, with no backpropagation through the renderer and no communication between Gaussians. The whole optimizer has 1.47M parameters.</p></div>
     </div>
   </section>
 

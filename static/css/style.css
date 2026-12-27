@@ -32,10 +32,15 @@ img, video { display: block; width: 100%; height: auto; border-radius: 10px; bac
 .upto { display: block; font-size: 12.5px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
 .lbl { margin-top: 8px; font-size: 16px; line-height: 1.4; }
 .stat-note { grid-column: 1 / -1; text-align: center; margin: 0; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
-.step { background: var(--soft); border-radius: var(--radius); padding: 18px 20px; }
-.step p { margin: 0; font-size: 15.5px; line-height: 1.55; }
-.step .n { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; line-height: 26px; text-align: center; margin-right: 9px; vertical-align: 2px; }
+.sub { font-size: 21px; text-align: center; margin: 0 0 10px; }
+.sub-gap { margin-top: 44px; }
+.figure { margin: 18px 0 0; }
+.panels { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 16px; margin-top: 20px; }
+.panel { background: var(--soft); border-radius: var(--radius); border-top: 4px solid var(--c); padding: 16px 20px 18px; }
+.panel h3 { font-size: 18px; }
+.panel p { margin: 0; font-size: 15.5px; line-height: 1.55; }
+.panel .tag { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; font-size: 14px; font-weight: 700; line-height: 26px; text-align: center; margin-right: 9px; vertical-align: 2px; }
+.pa { --c: #8796b8; } .pb { --c: #96a206; } .pc { --c: #3696d2; }
 details { margin-top: 22px; }
 details summary { cursor: pointer; color: var(--accent); font-weight: 600; text-align: center; list-style-position: inside; }
 details img { margin-top: 16px; }
@@ -58,7 +63,7 @@ details img { margin-top: 16px; }
 footer { color: var(--muted); font-size: 14px; text-align: center; padding: 8px 24px 40px; }
 @media (max-width: 760px) {
   body { font-size: 16px; }
-  .stats, .steps, .grid2 { grid-template-columns: 1fr; }
+  .stats, .panels, .grid2 { grid-template-columns: 1fr; }
   .controls { grid-template-columns: 1fr; }
   .controls .label { text-align: left; }
   section { margin: 48px 0; }
