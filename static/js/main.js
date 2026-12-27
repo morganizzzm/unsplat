@@ -1,12 +1,17 @@
-// Unsplat project page: lazy autoplay, tabs, synchronized comparison, BibTeX copy.
+// Unsplat project page: lazy autoplay, tabs, method-diagram stepper, synchronized comparison, BibTeX copy.
 (function () {
   'use strict';
-  function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  var hasIO = 'IntersectionObserver' in window;
+  // With reduced motion, nothing plays by itself; every video gets controls instead.
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function play(v) { if (calm) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function ensureSrc(v) {
     if (v.dataset.src && v.getAttribute('src') !== v.dataset.src) { v.src = v.dataset.src; v.load(); }
   }
+  if (calm) document.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+
   // Videos marked .lazy load and play only while on screen.
-  var observer = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+  var observer = hasIO ? new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       var v = e.target;
       if (e.isIntersecting) { ensureSrc(v); if (!v.closest('[hidden]')) play(v); }
@@ -29,7 +34,36 @@
     });
   });
 
-  // Side-by-side comparison
+  // Method diagram: buttons a-c spotlight their panel and show its text.
+  // Boxes are percentages of method.png (2201 x 752): left, top, width, height.
+  var BOX = { a: [1.2, 8.1, 98.8, 33.5], b: [1.1, 42.7, 78.3, 54.4], c: [80.6, 42.8, 19.4, 54.2] };
+  document.querySelectorAll('[data-spot]').forEach(function (root) {
+    var scope = root.closest('section') || document;
+    var stage = root.querySelector('.spot-stage'), spot = stage.querySelector('.spot-box');
+    var steps = Array.prototype.slice.call(scope.querySelectorAll('[data-spot-target]'));
+    function select(k) {
+      var r = BOX[k];
+      spot.style.setProperty('--x', r[0] + '%'); spot.style.setProperty('--y', r[1] + '%');
+      spot.style.setProperty('--w', r[2] + '%'); spot.style.setProperty('--h', r[3] + '%');
+      stage.classList.add('on');
+      steps.forEach(function (s) { s.setAttribute('aria-selected', s.dataset.spotTarget === k ? 'true' : 'false'); });
+      scope.querySelectorAll('[data-step]').forEach(function (p) { p.classList.toggle('is-on', p.dataset.step === k); });
+    }
+    steps.forEach(function (s, i) {
+      s.addEventListener('click', function () { select(s.dataset.spotTarget); });
+      s.addEventListener('keydown', function (e) {
+        var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        var n = steps[(i + d + steps.length) % steps.length]; n.focus(); select(n.dataset.spotTarget);
+      });
+    });
+    // first panel without the slide-in animation
+    if (steps.length) { stage.classList.add('instant'); select(steps[0].dataset.spotTarget); void stage.offsetWidth; stage.classList.remove('instant'); }
+  });
+
+  // Side-by-side comparison. All videos follow the same camera path, so the other three
+  // are locked to the first: seek on large drift, nudge the playback rate on small drift.
   var root = document.getElementById('cmp');
   var data = JSON.parse(document.getElementById('cmp-data').textContent);
   if (root && data) {
@@ -47,14 +81,40 @@
       grid.appendChild(d); slots.push(d);
     }
     var vids = slots.map(function (d) { return d.querySelector('video'); });
-    var visible = false;
-    if (observer) new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      vids.forEach(function (v) { if (visible) { ensureSrc(v); play(v); } else v.pause(); });
-    }, { threshold: 0.2 }).observe(grid); else visible = true;
-    vids[0].addEventListener('timeupdate', function () {
-      vids.slice(1).forEach(function (v) { if (!v.paused && Math.abs(v.currentTime - vids[0].currentTime) > 0.15) v.currentTime = vids[0].currentTime; });
-    });
+    vids.forEach(function (v) { v.controls = calm; });
+    var lead = vids[0], rest = vids.slice(1), visible = !hasIO, token = 0;
+    function ready(v) {
+      return new Promise(function (res) {
+        if (v.readyState >= 3) return res();
+        var done = function () { v.removeEventListener('canplay', done); res(); };
+        v.addEventListener('canplay', done);
+      });
+    }
+    function lock() {
+      if (lead.paused) { rest.forEach(function (v) { v.playbackRate = 1; }); return; }
+      rest.forEach(function (v) {
+        if (v.paused) play(v);
+        var drift = v.currentTime - lead.currentTime;
+        if (Math.abs(drift) > 0.2) { v.currentTime = lead.currentTime; v.playbackRate = 1; }
+        else if (Math.abs(drift) > 0.015) v.playbackRate = Math.max(0.9, Math.min(1.1, 1 - 2 * drift));
+        else if (v.playbackRate !== 1) v.playbackRate = 1;
+      });
+      requestAnimationFrame(lock);
+    }
+    function start() {
+      var my = ++token;
+      vids.forEach(function (v) { v.pause(); ensureSrc(v); v.currentTime = 0; });
+      if (calm) return;
+      Promise.all(vids.map(ready)).then(function () {
+        if (my !== token || !visible) return;
+        vids.forEach(play); requestAnimationFrame(lock);
+      });
+    }
+    lead.addEventListener('pause', function () { rest.forEach(function (v) { v.pause(); }); });
+    if (hasIO) new IntersectionObserver(function (es) {
+      var was = visible; visible = es[0].isIntersecting;
+      if (visible && !was) start(); else if (!visible) { token++; vids.forEach(function (v) { v.pause(); }); }
+    }, { threshold: 0.2 }).observe(grid);
     function buttons(k, labels, active) {
       var box = root.querySelector('.seg[data-k="' + k + '"]'); box.innerHTML = '';
       labels.forEach(function (t, j) {
@@ -75,8 +135,9 @@
         d.querySelector('.sub').textContent = c.sub;
         d.querySelector('.metrics').textContent = c.metrics;
         v.pause(); v.poster = c.poster; v.dataset.src = c.src;
-        if (visible) { ensureSrc(v); v.currentTime = 0; play(v); } else { v.removeAttribute('src'); v.load(); }
+        if (!visible) { v.removeAttribute('src'); v.load(); }
       });
+      if (visible) start();
     }
     render();
   }
