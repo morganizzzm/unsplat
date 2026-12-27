@@ -19,7 +19,17 @@
 </header>
 
 <main class="container">
-  <section class="teaser">
+  <section class="teaser" id="teaser">
+    <img src="static/images/teaser.jpg" alt="DL3DV reconstructions and PSNR versus refinement time and compute" loading="lazy">
+    <p class="caption"><b>Unsplat achieves higher quality in less time.</b> <b>Left:</b> DL3DV reconstructions (8 views, 256&times;448) from a shared initializer, all methods stopped at Unsplat&rsquo;s 40-iteration wall-clock time (0.43&nbsp;s). <b>Right:</b> Mean PSNR over 140 DL3DV scenes versus refinement time and compute, excluding initialization. Dashed line: Unsplat at 40 iterations. Dots mark each method&rsquo;s state at the 0.43&nbsp;s budget, shown on the left.</p>
+  </section>
+
+  <section class="tldr narrow">
+    <p><b>Unsplat</b> is a learned optimizer for fast 3D Gaussian splatting refinement. A small recurrent network reads the pattern of rendering errors over each Gaussian&rsquo;s footprint and updates every Gaussian independently, without rendering-loss backpropagation or communication between Gaussians.</p>
+  </section>
+
+  <section id="progression">
+    <h2>Refinement Progression</h2>
     <div class="tabs" data-tabs>
       <div class="seg center-row"><button class="active" data-pane="hero8">8 context views &middot; 512&times;960</button><button data-pane="hero16">16 context views &middot; 256&times;448</button></div>
       <div class="pane" id="hero8"><video class="hero-video" autoplay muted loop playsinline poster="static/videos/dl3dv8/race_5a27c00f_000001.jpg"><source src="static/videos/dl3dv8/race_5a27c00f_000001.mp4" type="video/mp4"></video>
@@ -27,22 +37,6 @@
       <div class="pane" id="hero16" hidden><video class="hero-video lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv16/race_time_0a485338_000069.jpg" data-src="static/videos/dl3dv16/race_time_0a485338_000069.mp4"></video>
         <p class="caption">Refinement progression on a held-out target view (DL3DV, 16 context views, 256&times;448). All methods start from the same feed-forward initialization. The clock runs from 0 to 1,091&nbsp;ms of refinement time on an NVIDIA B200, and each panel shows the last refinement iteration its method has completed, with its full-view PSNR.</p></div>
     </div>
-  </section>
-
-  <section class="tldr narrow">
-    <p><b>Unsplat</b> is a learned optimizer for fast 3D Gaussian splatting refinement. A small recurrent network reads the pattern of rendering errors over each Gaussian&rsquo;s footprint and updates every Gaussian independently, without rendering-loss backpropagation or communication between Gaussians.</p>
-  </section>
-
-  <section class="stats">
-    <div class="stat"><div class="num"><span class="upto">up to</span>186&times;</div><div class="lbl">less wall-clock time than 3DGS optimization<sup>*</sup></div></div>
-    <div class="stat"><div class="num"><span class="upto">up to</span>126&times;</div><div class="lbl">less time than learned optimizers<sup>*</sup></div></div>
-    <div class="stat"><div class="num"><span class="upto">only</span>1.47M</div><div class="lbl">parameters</div></div>
-    <p class="note stat-note"><sup>*</sup> Time to reach each baseline&rsquo;s final PSNR; the largest gain across the sparse-view settings in the paper.</p>
-  </section>
-
-  <section class="narrow" id="abstract">
-    <h2>Abstract</h2>
-    <p>We present Unsplat, a learned optimizer for fast 3D Gaussian splatting (3DGS) refinement. Our key insight is that the spatial pattern of rendering errors across each Gaussian&rsquo;s projected footprint reveals what is wrong and where the Gaussian should be corrected. This signal captures much of the information provided by rendering gradients while preserving additional spatial and view-specific information. Building on this insight, we introduce unsplatting, which projects rendering errors and contrast-aware cues onto a compact spatial basis over each Gaussian&rsquo;s footprint. A lightweight recurrent network with only 1.47M parameters aggregates these cues across views and predicts updates for each Gaussian independently, without the rendering-loss backpropagation or inter-Gaussian communication that existing learned optimizers rely on. We evaluate Unsplat on DL3DV, RealEstate10K, ACID, and Eyeful Tower, across different initializations, resolutions, and numbers of input views, including controlled comparisons with ReSplat and Learn2Splat using the same initialization. In sparse-view settings, Unsplat matches each baseline&rsquo;s final PSNR with up to 11&times; fewer FLOPs and 186&times; less wall-clock time compared with 3DGS optimization, and up to 96&times; fewer FLOPs and 126&times; less time compared with learned optimizers.</p>
   </section>
 
   <section id="method">
@@ -65,14 +59,17 @@
   </section>
 
   <section id="results">
-    <h2>Higher Quality in Less Time</h2>
-    <img src="static/images/teaser.jpg" alt="DL3DV reconstructions and PSNR versus refinement time and compute" loading="lazy">
-    <p class="caption"><b>Left:</b> DL3DV reconstructions (8 views, 256&times;448) from a shared initializer, all methods stopped at Unsplat&rsquo;s 40-iteration wall-clock time (0.43&nbsp;s). <b>Right:</b> Mean PSNR over 140 DL3DV scenes versus refinement time and compute, excluding initialization. Dashed line: Unsplat at 40 iterations. Dots mark each method&rsquo;s state at the 0.43&nbsp;s budget, shown on the left.</p>
-    <details>
-      <summary>Quality versus cost on all six benchmarks</summary>
+    <h2>Results</h2>
+    <div class="stats">
+      <div class="stat"><div class="num"><span class="upto">up to</span>186&times;</div><div class="lbl">less wall-clock time than 3DGS optimization<sup>*</sup></div></div>
+      <div class="stat"><div class="num"><span class="upto">up to</span>126&times;</div><div class="lbl">less time than learned optimizers<sup>*</sup></div></div>
+      <div class="stat"><div class="num"><span class="upto">only</span>1.47M</div><div class="lbl">parameters</div></div>
+      <p class="note stat-note"><sup>*</sup> Time to reach each baseline&rsquo;s final PSNR; the largest gain across the sparse-view settings in the paper.</p>
+    </div>
+    <figure class="figure">
       <img src="static/images/quality_vs_cost.png" alt="PSNR versus wall-clock time and compute on six benchmarks" loading="lazy">
-      <p class="caption">Mean target-view PSNR against cumulative wall-clock time (top) and compute (bottom), with logarithmic horizontal axes. Unsplat runs for 40 iterations, ReSplat for 4, Learn2Splat for 2,000, and 3DGS for 30,000. Stars indicate the shared initialization.</p>
-    </details>
+      <p class="caption"><b>Quality versus cost on six benchmarks.</b> Mean target-view PSNR against cumulative wall-clock time (top) and compute (bottom), with logarithmic horizontal axes. Unsplat runs for 40 iterations, ReSplat for 4, Learn2Splat for 2,000, and 3DGS for 30,000. Stars indicate the shared initialization.</p>
+    </figure>
   </section>
 
   <section id="compare">
@@ -82,7 +79,6 @@
     <p class="note narrow center">Budgets are measured cumulative wall-clock times and include a one-time setup step and slower early iterations; the paper&rsquo;s tables report the steady-state time per iteration. PSNR, SSIM, and LPIPS are averaged over the scene&rsquo;s held-out target views; 3DGS values between evaluated iterations are linearly interpolated.</p>
   </section>
 
-
   <section id="flythroughs">
     <h2>Fly-Throughs</h2>
     <p class="narrow center">Unsplat after 40 refinement iterations from the ReSplat-style initialization. The camera follows a smooth path through the context cameras, forward and then backward.</p>
@@ -91,6 +87,11 @@
       <div class="pane" id="fly8"><div class="grid2"><div class="slot"><div class="head"><span class="name">Scene 5a27c00f</span></div><video class="lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv8/fly_5a27c00f.jpg" data-src="static/videos/dl3dv8/fly_5a27c00f.mp4"></video><div class="metrics">PSNR 29.46 · SSIM 0.939 · LPIPS 0.088</div></div><div class="slot"><div class="head"><span class="name">Scene b4f53094</span></div><video class="lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv8/fly_b4f53094.jpg" data-src="static/videos/dl3dv8/fly_b4f53094.mp4"></video><div class="metrics">PSNR 30.04 · SSIM 0.932 · LPIPS 0.098</div></div></div></div>
       <div class="pane" id="fly16" hidden><div class="grid2"><div class="slot"><div class="head"><span class="name">Scene 0a485338</span></div><video class="lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv16/fly_0a485338.jpg" data-src="static/videos/dl3dv16/fly_0a485338.mp4"></video><div class="metrics">PSNR 34.56 · SSIM 0.961 · LPIPS 0.052</div></div><div class="slot"><div class="head"><span class="name">Scene 9cbc5548</span></div><video class="lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv16/fly_9cbc5548.jpg" data-src="static/videos/dl3dv16/fly_9cbc5548.mp4"></video><div class="metrics">PSNR 31.87 · SSIM 0.965 · LPIPS 0.040</div></div></div></div>
     </div>
+  </section>
+
+  <section class="narrow" id="abstract">
+    <h2>Abstract</h2>
+    <p>We present Unsplat, a learned optimizer for fast 3D Gaussian splatting (3DGS) refinement. Our key insight is that the spatial pattern of rendering errors across each Gaussian&rsquo;s projected footprint reveals what is wrong and where the Gaussian should be corrected. This signal captures much of the information provided by rendering gradients while preserving additional spatial and view-specific information. Building on this insight, we introduce unsplatting, which projects rendering errors and contrast-aware cues onto a compact spatial basis over each Gaussian&rsquo;s footprint. A lightweight recurrent network with only 1.47M parameters aggregates these cues across views and predicts updates for each Gaussian independently, without the rendering-loss backpropagation or inter-Gaussian communication that existing learned optimizers rely on. We evaluate Unsplat on DL3DV, RealEstate10K, ACID, and Eyeful Tower, across different initializations, resolutions, and numbers of input views, including controlled comparisons with ReSplat and Learn2Splat using the same initialization. In sparse-view settings, Unsplat matches each baseline&rsquo;s final PSNR with up to 11&times; fewer FLOPs and 186&times; less wall-clock time compared with 3DGS optimization, and up to 96&times; fewer FLOPs and 126&times; less time compared with learned optimizers.</p>
   </section>
 
   <section id="bibtex" class="narrow">
