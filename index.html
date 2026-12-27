@@ -20,8 +20,13 @@
 
 <main class="container">
   <section class="teaser">
-    <video class="hero-video" autoplay muted loop playsinline poster="static/videos/dl3dv8/race_5a27c00f_000001.jpg"><source src="static/videos/dl3dv8/race_5a27c00f_000001.mp4" type="video/mp4"></video>
-    <p class="caption">Refinement progression on a held-out target view (DL3DV, 8 context views, 512&times;960). All methods start from the same feed-forward initialization. The clock runs from 0 to 1,825&nbsp;ms of refinement time on an NVIDIA B200, and each panel shows the last refinement iteration its method has completed, with its full-view PSNR.</p>
+    <div class="tabs" data-tabs>
+      <div class="seg center-row"><button class="active" data-pane="hero8">8 context views &middot; 512&times;960</button><button data-pane="hero16">16 context views &middot; 256&times;448</button></div>
+      <div class="pane" id="hero8"><video class="hero-video" autoplay muted loop playsinline poster="static/videos/dl3dv8/race_5a27c00f_000001.jpg"><source src="static/videos/dl3dv8/race_5a27c00f_000001.mp4" type="video/mp4"></video>
+        <p class="caption">Refinement progression on a held-out target view (DL3DV, 8 context views, 512&times;960). All methods start from the same feed-forward initialization. The clock runs from 0 to 1,825&nbsp;ms of refinement time on an NVIDIA B200, and each panel shows the last refinement iteration its method has completed, with its full-view PSNR.</p></div>
+      <div class="pane" id="hero16" hidden><video class="hero-video lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv16/race_time_0a485338_000069.jpg" data-src="static/videos/dl3dv16/race_time_0a485338_000069.mp4"></video>
+        <p class="caption">Refinement progression on a held-out target view (DL3DV, 16 context views, 256&times;448). All methods start from the same feed-forward initialization. The clock runs from 0 to 1,091&nbsp;ms of refinement time on an NVIDIA B200, and each panel shows the last refinement iteration its method has completed, with its full-view PSNR.</p></div>
+    </div>
   </section>
 
   <section class="tldr narrow">
@@ -77,11 +82,6 @@
     <p class="note narrow center">Budgets are measured cumulative wall-clock times and include a one-time setup step and slower early iterations; the paper&rsquo;s tables report the steady-state time per iteration. PSNR, SSIM, and LPIPS are averaged over the scene&rsquo;s held-out target views; 3DGS values between evaluated iterations are linearly interpolated.</p>
   </section>
 
-  <section id="progression">
-    <h2>Refinement Progression with 16 Context Views</h2>
-    <video class="lazy wide-video" muted loop playsinline preload="none" poster="static/videos/dl3dv16/race_time_0a485338_000069.jpg" data-src="static/videos/dl3dv16/race_time_0a485338_000069.mp4"></video>
-    <p class="caption">Held-out target view of DL3DV scene 0a485338 (16 context views, 256&times;448), used only for evaluation. The clock runs from 0 to 1,091&nbsp;ms of refinement time on an NVIDIA B200.</p>
-  </section>
 
   <section id="flythroughs">
     <h2>Fly-Throughs</h2>
