@@ -21,7 +21,6 @@
 <main class="container">
   <section class="teaser" id="teaser">
     <img src="static/images/teaser.jpg" alt="DL3DV reconstructions and PSNR versus refinement time and compute" loading="lazy">
-    <p class="caption"><b>Unsplat achieves higher quality in less time.</b> <b>Left:</b> DL3DV reconstructions (8 views, 256&times;448) from a shared initializer, all methods stopped at Unsplat&rsquo;s 40-iteration wall-clock time (0.43&nbsp;s). <b>Right:</b> Mean PSNR over 140 DL3DV scenes versus refinement time and compute, excluding initialization. Dashed line: Unsplat at 40 iterations. Dots mark each method&rsquo;s state at the 0.43&nbsp;s budget, shown on the left.</p>
   </section>
 
   <section class="tldr narrow">
@@ -31,10 +30,8 @@
   <section id="progression">
     <div class="tabs" data-tabs>
       <div class="video-bar"><span class="eyebrow">Refinement progression</span><div class="seg"><button class="active" data-pane="hero8">8 context views &middot; 512&times;960</button><button data-pane="hero16">16 context views &middot; 256&times;448</button></div></div>
-      <div class="pane" id="hero8"><video class="hero-video" autoplay muted loop playsinline poster="static/videos/dl3dv8/race_5a27c00f_000001.jpg"><source src="static/videos/dl3dv8/race_5a27c00f_000001.mp4" type="video/mp4"></video>
-        <p class="caption">Refinement progression on a held-out target view (DL3DV, 8 context views, 512&times;960). All methods start from the same feed-forward initialization. The clock runs from 0 to 1,825&nbsp;ms of refinement time on an NVIDIA B200, and each panel shows the last refinement iteration its method has completed, with its full-view PSNR.</p></div>
-      <div class="pane" id="hero16" hidden><video class="hero-video lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv16/race_time_0a485338_000069.jpg" data-src="static/videos/dl3dv16/race_time_0a485338_000069.mp4"></video>
-        <p class="caption">Refinement progression on a held-out target view (DL3DV, 16 context views, 256&times;448). All methods start from the same feed-forward initialization. The clock runs from 0 to 1,091&nbsp;ms of refinement time on an NVIDIA B200, and each panel shows the last refinement iteration its method has completed, with its full-view PSNR.</p></div>
+      <div class="pane" id="hero8"><video class="hero-video" autoplay muted loop playsinline poster="static/videos/dl3dv8/race_5a27c00f_000001.jpg"><source src="static/videos/dl3dv8/race_5a27c00f_000001.mp4" type="video/mp4"></video></div>
+      <div class="pane" id="hero16" hidden><video class="hero-video lazy" muted loop playsinline preload="none" poster="static/videos/dl3dv16/race_time_0a485338_000069.jpg" data-src="static/videos/dl3dv16/race_time_0a485338_000069.mp4"></video></div>
     </div>
   </section>
 
