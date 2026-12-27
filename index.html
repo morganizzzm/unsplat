@@ -68,7 +68,6 @@
     </div>
     <figure class="figure">
       <img src="static/images/quality_vs_cost.png" alt="PSNR versus wall-clock time and compute on six benchmarks" loading="lazy">
-      <p class="caption"><b>Quality versus cost on six benchmarks.</b> Mean target-view PSNR against cumulative wall-clock time (top) and compute (bottom), with logarithmic horizontal axes. Unsplat runs for 40 iterations, ReSplat for 4, Learn2Splat for 2,000, and 3DGS for 30,000. Stars indicate the shared initialization.</p>
     </figure>
   </section>
 
@@ -76,7 +75,6 @@
     <h2>Side-by-Side Comparison</h2>
     <p class="narrow center">All methods start from the same feed-forward initialization and run for the same wall-clock time on an NVIDIA B200, set by 10, 20, or 40 Unsplat iterations. With 16 context views you can also compare at matched compute (FLOPs). Each method is shown at its last refinement iteration within the budget.</p>
     <div id="cmp" class="cmp"></div>
-    <p class="note narrow center">Budgets are measured cumulative wall-clock times and include a one-time setup step and slower early iterations; the paper&rsquo;s tables report the steady-state time per iteration. PSNR, SSIM, and LPIPS are averaged over the scene&rsquo;s held-out target views; 3DGS values between evaluated iterations are linearly interpolated.</p>
   </section>
 
   <section id="flythroughs">
